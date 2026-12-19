@@ -22,3 +22,10 @@ The GNV1B position files are about 22 MB each. Download them from PO.DAAC.
 
 ## Limits
 Single satellite and single storm. Not yet tested on other cases.
+
+## Timeline result (May 2024 storm)
+- Space weather: OMNI hourly data (Kp, Dst). Kp reached 9 and Dst bottomed out at -406 nT on 11 May 02:00 UTC.
+- SGP4 error stayed near 1 km until the Dst minimum, then first exceeded 3 km at 07:44 UTC on 11 May, about 5.7 hours later.
+- In the calm window (2-5 May) the error stayed near 3 km even after 96 hours.
+- The 3 km threshold is arbitrary; the contrast between the two runs is the result.
+- Figure: storm_timeline.png. Script: space_weather.py. Space-weather data: OMNI yearly file omni2_2024.dat (not included).
