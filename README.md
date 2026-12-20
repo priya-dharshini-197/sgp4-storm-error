@@ -29,3 +29,9 @@ Single satellite and single storm. Not yet tested on other cases.
 - In the calm window (2-5 May) the error stayed near 3 km even after 96 hours.
 - The 3 km threshold is arbitrary; the contrast between the two runs is the result.
 - Figure: storm_timeline.png. Script: space_weather.py. Space-weather data: OMNI yearly file omni2_2024.dat (not included).
+
+## Second storm: October 2024 (did not replicate the May pattern)
+- Forecast start 2024-10-09 (TLE age 3.4 h). Kp peaked at 8.7, Dst minimum -333 nT on 11 Oct 01:00 UTC.
+- Unlike May, the window started disturbed (Dst about -70 nT, Kp about 4), and the SGP4 error exceeded 3 km at 2024-10-10 13:44, about 11.3 h before the Dst minimum.
+- Conclusion: the May delay of 5.7 h is not a general result. Starting conditions matter, and October is not a clean quiet-start test.
+- Next: choose storms whose preceding 48 h were quiet, and add calm control windows for each.
