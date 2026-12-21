@@ -19,8 +19,9 @@ def parse_start(value):
 
 
 def load_space_weather(omni_path, start, end):
-    # Space weather from the OMNI yearly file: word 39 = Kp*10, word 41 = Dst
-    t_sw, kp, dst = [], [], []
+    # Space weather from the OMNI yearly file: word 39 = Kp*10, word 41 = Dst,
+    # word 51 = F10.7
+    t_sw, kp, dst, f107 = [], [], [], []
     with open(omni_path) as fh:
         for line in fh:
             p = line.split()
@@ -31,9 +32,13 @@ def load_space_weather(omni_path, start, end):
                 t_sw.append(t)
                 kp.append(int(p[38]) / 10)
                 dst.append(int(p[40]))
+                if len(p) >= 51:
+                    f107_value = float(p[50])
+                    if f107_value != 999.9:
+                        f107.append(f107_value)
     if not t_sw:
         raise SystemExit(f"No OMNI2 records found in {omni_path} for {start} to {end}")
-    return t_sw, kp, dst
+    return t_sw, kp, dst, f107
 
 
 def load_positions(folder):
@@ -81,7 +86,7 @@ def sgp4_error(tle_path, folder, start):
     x = np.cos(g) * r[:, 0] + np.sin(g) * r[:, 1]
     y = -np.sin(g) * r[:, 0] + np.cos(g) * r[:, 1]
     err = np.linalg.norm(np.column_stack([x, y, r[:, 2]]) - np.array(truth), axis=1)
-    return times, err, sat
+    return times, err, sat, truth
 
 
 def tle_epoch_utc(sat):
@@ -100,32 +105,74 @@ def main():
     parser.add_argument("gnv1b_folder", help="Folder containing GNV1B position files")
     parser.add_argument("forecast_start", type=parse_start, help="Forecast start date (YYYY-MM-DD)")
     parser.add_argument("omni2_dat", help="OMNI2 .dat file")
+    parser.add_argument(
+        "case_label",
+        nargs="?",
+        default=None,
+        help="Optional short label for error_<label>.csv (default: positions folder name)",
+    )
     args = parser.parse_args()
 
     start = args.forecast_start
     end = start + timedelta(days=4)
 
-    t_sw, kp, dst = load_space_weather(args.omni2_dat, start, end)
+    t_sw, kp, dst, f107 = load_space_weather(args.omni2_dat, start, end)
     print("Hours of space weather loaded:", len(t_sw), "(expect 97)")
+    if f107:
+        print(f"Mean F10.7 over 4-day window: {np.mean(f107):.3f}")
+    else:
+        print("Mean F10.7 over 4-day window: n/a (no valid values)")
 
-    times, err, sat = sgp4_error(args.tle_file, args.gnv1b_folder, start)
+    times, err, sat, truth = sgp4_error(args.tle_file, args.gnv1b_folder, start)
     epoch = tle_epoch_utc(sat)
     age_hours = (start - epoch).total_seconds() / 3600.0
     print(f"TLE epoch: {epoch:%Y-%m-%d %H:%M:%S.%f} UTC")
     print(f"TLE age at forecast start: {age_hours:.3f} hours")
+    mean_distance = np.linalg.norm(np.array(truth), axis=1).mean()
+    print(f"Mean geocentric distance of truth positions: {mean_distance:.3f} km")
 
     t_dst_min = t_sw[int(np.argmin(dst))]
     print("Peak Kp:", max(kp))
     print("Lowest Dst:", min(dst), "nT at", t_dst_min)
 
+    storm_dose = sum(-d for d in dst if d < 0)
+    dst_below_100 = sum(1 for d in dst if d < -100)
+    kp_ge_7 = sum(1 for k in kp if k >= 7)
+    print(f"Storm dose: {storm_dose} nT*hours")
+    print(f"Hours with Dst below -100 nT: {dst_below_100}")
+    print(f"Hours with Kp at or above 7: {kp_ge_7}")
+
+    hours = np.array([(t - start).total_seconds() / 3600 for t in times])
+    late = (hours >= 90) & (hours <= 96)
+    if np.any(late):
+        print(f"Mean SGP4 error hours 90-96: {err[late].mean():.3f} km")
+    else:
+        print("Mean SGP4 error hours 90-96: n/a (no data in window)")
+
+    imax = int(np.argmax(err))
+    print(f"Max SGP4 error: {err[imax]:.3f} km at hour {hours[imax]:.3f}")
+
+    if args.case_label is None:
+        csv_label = os.path.basename(os.path.normpath(os.path.abspath(args.gnv1b_folder)))
+    else:
+        csv_label = args.case_label
+    csv_path = f"error_{csv_label}.csv"
+    np.savetxt(csv_path, np.column_stack([hours, err]), delimiter=",",
+               header="hour,error_km", comments="", fmt="%.6f")
+    print(f"Saved error time series: {csv_path}")
+
     exceed = np.flatnonzero(err > 3)
     if len(exceed):
-        t_err3 = times[int(exceed[0])]
+        first = int(exceed[0])
+        t_err3 = times[first]
+        err_hour = hours[first]
         print("Error first exceeds 3 km at", t_err3)
+        print(f"Error first exceeds 3 km at hour: {err_hour:.3f}")
         print("Hours from Dst minimum to that point:",
               round((t_err3 - t_dst_min).total_seconds() / 3600, 1))
     else:
         print("Error never exceeds 3 km")
+        print("Error first exceeds 3 km at hour: never")
 
     fig, ax = plt.subplots(3, 1, sharex=True, figsize=(8, 9))
     ax[0].plot(t_sw, kp, marker="o", markersize=3)
