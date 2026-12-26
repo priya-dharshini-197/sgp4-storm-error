@@ -1,0 +1,19 @@
+start_date,group,ratio,prediction,written_at
+2023-02-26,storm,1.002,SMALL (expect error < 8 km),2026-12-26T12:48
+2023-11-30,storm,1.024,SMALL (expect error < 8 km),2026-12-26T12:48
+2024-03-02,storm,1.092,UNSURE,2026-12-26T12:49
+2024-06-27,storm,1.062,UNSURE,2026-12-26T12:49
+2024-09-16,storm,0.936,SMALL (expect error < 8 km),2026-12-26T12:49
+2025-05-31,storm,0.945,SMALL (expect error < 8 km),2026-12-26T12:49
+2025-06-12,storm,1.15,LARGE (expect error >= 8 km),2026-12-26T12:49
+2025-09-29,storm,1.038,SMALL (expect error < 8 km),2026-12-26T12:49
+2025-11-05,storm,1.112,LARGE (expect error >= 8 km),2026-12-26T12:49
+2026-03-21,storm,1.207,LARGE (expect error >= 8 km),2026-12-26T12:49
+2023-04-11,calm,1.034,SMALL (expect error < 8 km),2026-12-26T12:49
+2023-09-07,calm,0.938,SMALL (expect error < 8 km),2026-12-26T12:49
+2024-02-01,calm,0.928,SMALL (expect error < 8 km),2026-12-26T12:50
+2024-10-01,calm,0.997,SMALL (expect error < 8 km),2026-12-26T12:50
+2025-04-25,calm,0.972,SMALL (expect error < 8 km),2026-12-26T12:50
+2025-11-18,calm,0.847,SMALL (expect error < 8 km),2026-12-26T12:50
+2026-04-12,calm,0.879,SMALL (expect error < 8 km),2026-12-26T12:50
+2026-09-01,calm,0.943,SMALL (expect error < 8 km),2026-12-26T12:50
