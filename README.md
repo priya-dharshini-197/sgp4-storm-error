@@ -82,3 +82,23 @@ all_windows.csv (all windows, set A = first 26, set B = 18 predicted before meas
 | 2026-07-03 | storm | A | 0.897 | - | 3.3 |
 | 2026-09-01 | calm | B | 0.943 | SMALL | 1.7 |
 | 2026-10-24 | calm | A | 0.942 | - | 6.3 |
+
+## Swarm replication (protocol and predictions committed before any Swarm position data were downloaded)
+
+Files: swarm_protocol.txt, predictions_swarm.csv (predictions), swarm_results.csv (measured), swarm_run.py, score_swarm.py, summarize_swarm.py.
+Same rule and thresholds as for GRACE-FO (ratio >= 1.10 LARGER, < 1.06 SMALLER, otherwise UNSURE). Outcome: mean error at hours 90-96 of a 96 h SGP4 forecast.
+
+| Satellite | Altitude range (km) | LARGER windows | median error | SMALLER windows | median error | LARGER above median | SMALLER above median | rank test p | Spearman |
+|---|---|---|---|---|---|---|---|---|---|
+| Swarm B | 488-520 | 8 | 17.2 km | 29 | 4.6 km | 8 of 8 | 11 of 29 | < 0.0001 | 0.44 |
+| Swarm A | 422-494 | 10 | 25.2 km | 29 | 6.9 km | 9 of 10 | 10 of 29 | 0.0005 | 0.45 |
+
+Predicted but not measured (reported, not replaced): 2023-11-30 Swarm A (NO_DATA).
+
+Exploratory (chosen after seeing the data): on the 41 dates with both satellites, the lower satellite (A) had the larger error on 34, B on 7, ties 0 (sign test p < 0.0001). Spearman between altitude gap and log error ratio: 0.63.
+
+Cautions:
+- Swarm A, Swarm B and GRACE-FO windows share the same dates, so they are not independent; the independent events are about 15 storms. The p-values overstate the evidence.
+- The ratio uses TLEs fitted during the first 24 h of the window, after the forecast start. It indicates that the TLE used for the forecast has become stale. It does not forecast a storm.
+- Many windows predicted SMALLER still had errors above the median (listed by summarize_swarm.py), so the rule has many misses.
+- Swarm A's altitude rises from about 465 km (2023-04-22) to about 494 km (2023-06-05), which may be an orbit manoeuvre. Not investigated; drag-error assumptions do not hold across a manoeuvre.
