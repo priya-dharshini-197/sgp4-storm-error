@@ -1,0 +1,9 @@
+SWARM TEST PROTOCOL, written 2026-12-28T12:44
+Written BEFORE any Swarm position data are downloaded.
+Satellites: Swarm B (NORAD 39451) and Swarm A (NORAD 39452). Altitude changes over 2023-2026 and will be computed per window from the position files.
+Windows: the existing start dates in all_windows.csv up to 2026-10-03, chosen from space-weather data alone.
+Ratio: mean B* of TLEs with epochs in the first 24 h of the window divided by B* of the last TLE before the start.
+Prediction: ratio >= 1.10 -> LARGER; ratio < 1.06 -> SMALLER; otherwise UNSURE. Thresholds are not changed.
+Outcome: mean position error at hours 90-96 of a 96 h SGP4 forecast from the last TLE before the start.
+Scoring, per satellite: Spearman correlation of ratio with error, and a rank test (LARGER vs SMALLER windows). No fixed km boundary.
+Windows with missing data are reported and not replaced.
