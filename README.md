@@ -102,3 +102,27 @@ Cautions:
 - The ratio uses TLEs fitted during the first 24 h of the window, after the forecast start. It indicates that the TLE used for the forecast has become stale. It does not forecast a storm.
 - Many windows predicted SMALLER still had errors above the median (listed by summarize_swarm.py), so the rule has many misses.
 - Swarm A's altitude rises from about 465 km (2023-04-22) to about 494 km (2023-06-05), which may be an orbit manoeuvre. Not investigated; drag-error assumptions do not hold across a manoeuvre.
+
+## Miss analysis (exploratory, written after seeing the Swarm results)
+
+Definitions: a window is above median if its error at hours 90-96 exceeds that satellite's median error. A miss is a window predicted SMALLER that was above median. Storm onset is the first hour with Dst <= -50 nT inside the 97 h window. Recent storm means Dst < -100 nT within 30 days before the start (the OMNI file used starts on 2023-01-01, so this is truncated for early 2023 windows).
+
+| Satellite | windows | above median | flagged LARGER | flagged and above median | above-median windows that were flagged | misses (of windows predicted SMALLER) |
+|---|---|---|---|---|---|---|
+| Swarm B | 42 | 21 | 8 | 8 of 8 | 8 of 21 | 11 of 29 |
+| Swarm A | 42 | 21 | 10 | 9 of 10 | 9 of 21 | 10 of 29 |
+
+Among windows predicted SMALLER (misses vs the rest):
+
+| Feature | Swarm B misses | Swarm B others | Swarm A misses | Swarm A others |
+|---|---|---|---|---|
+| storm onset after 24 h | 5 of 11 | 6 of 18 | 4 of 10 | 7 of 19 |
+| storm onset within first 24 h | 2 of 11 | 1 of 18 | 1 of 10 | 0 of 19 |
+| no Dst <= -50 nT in the window | 4 of 11 | 11 of 18 | 5 of 10 | 12 of 19 |
+| Dst < -100 nT within 30 days before start | 6 of 11 | 11 of 18 | 4 of 10 | 11 of 19 |
+| calm window | 4 of 11 | 11 of 18 | 5 of 10 | 12 of 19 |
+| start date in 2025 or later | 4 of 11 | 6 of 18 | 6 of 10 | 5 of 19 |
+
+Calm windows (Kp <= 3, Dst > -30 nT) with error above the satellite's median: Swarm B 4 of 17, Swarm A 5 of 18.
+
+Reading: two ideas (late-arriving storms, and a TLE fitted in the aftermath of an earlier storm) were checked and do not separate misses from the other windows. Many misses are calm windows, so storms do not explain them. For Swarm A, misses are concentrated in 2025 or later, when it is at its lowest altitude; this was noticed after the fact and is untested. These are small counts examined after the fact; none of this is a test.
